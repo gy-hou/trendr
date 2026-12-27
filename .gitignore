@@ -10,3 +10,8 @@ hotspots.user.json
 .claude/commands/
 .claude/agents/
 .claude-plugin/plugin.json
+
+# Local Radar output and browser exports
+/radar.html
+/pool.json
+/TrendR-reading*.json

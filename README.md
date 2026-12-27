@@ -3,6 +3,7 @@
   <p align="center"><strong>A research-agent harness for recoverable literature review</strong></p>
   <p align="center">Turn paper discovery, analysis, writing, and verification into a resumable, traceable control plane.</p>
   <p align="center">
+    <a href="#trendr-radar">前沿雷达</a> ·
     <a href="#what-trendr-is">What TrendR is</a> ·
     <a href="#current-stack">Current stack</a> ·
     <a href="#minimal-workflow">Minimal workflow</a> ·
@@ -14,6 +15,33 @@
     <a href="./README_EN.md">English</a> | 中文
   </p>
 </p>
+
+## TrendR Radar
+
+**这周的候选里，哪些值得先读？** 前沿雷达把多轮 Paper Scout 检索结果整理成一个离线阅读页。它按论文编号和标题比对历史记录，再从本轮多出的条目中，按主题和原评分选出最多三篇供你核对。
+
+下图来自本地运行的[城市树荫与步行样例](./examples/radar/)。两轮数据均为虚构，来源名称仅用于演示。第二轮有 **16 条候选**，其中 8 条已见、1 条同题异号待核、7 条首次出现在这组记录中。首次出现的论文也可能早已发表。
+
+![雷达总览展示三篇优先阅读的样例及本轮候选构成](./assets/radar/overview.png)
+
+| 追踪主题 | 证据阅读 |
+| --- | --- |
+| [![按年份和评分查看命中的候选](./assets/radar/topics.png)](./assets/radar/topics.png) | [![对照候选简介和来源，标为待核实并写下示例笔记](./assets/radar/evidence.png)](./assets/radar/evidence.png) |
+| 试着把“室内”从排除词中删掉，观察命中数从 8 变为 9。 | 点开第一篇，检查两条路线是否等长。可以先标记“待核实”，再记下需要查证的条件。 |
+
+### 在本地试用
+
+在仓库根目录用 Python 3.10 或更高版本执行，无需 API 密钥或模型调用。
+
+```sh
+python3 cli.py radar examples/radar/current \
+  --history examples/radar/previous --profile examples/radar/profile.json \
+  -o .trendr/demo.html --open
+```
+
+阅读判断与笔记保存在当前浏览器。使用自己的数据时，生成的 HTML 会包含检索记录和传入的主题、提示及可选资料。**分享演示时请用样例重新生成**，并将个人页面、快照和备份留在本机。
+
+[阅读器与输入格式](./docs/radar.md) · [可选的单轮盲评与复算](./docs/radar_trial.md)
 
 ## 能力上限速览
 
@@ -49,7 +77,7 @@ TrendR 是一个 **research-agent harness**，核心目标是把文献研究流�
 | 层 | 当前实现 | 说明 |
 |----|---------|------|
 | Core language | Python 3.10+ | `pyproject.toml` 中 engine core 无第三方运行时依赖 |
-| CLI | `cli.py` / `trendr` | `run`、`hotspots`、`hotspots-template`、`resume`、`status` |
+| CLI | `cli.py` / `trendr` | `run`、`hotspots`、`hotspots-template`、`resume`、`status`、`radar`、`radar-trial` |
 | Engine | `engine/state_machine.py` + `engine/{states,transitions,artifacts,recovery,executors}` | `INIT → DISCOVERY → ANALYSIS → GAP_CHECK → WRITING → VERIFY → DONE` |
 | Contracts | CSV / Markdown / BibTeX / JSON | `candidates.csv`、`matrix.csv`、`review.md`、`references.bib`、`verify.json` |
 | Runtime adapters | Claude Code / Codex / OpenClaw / CLI | Claude Code 是主 runtime；Codex 与 CLI 走 `CLIAdapter`；OpenClaw 保持 legacy 支持 |
@@ -57,7 +85,7 @@ TrendR 是一个 **research-agent harness**，核心目标是把文献研究流�
 | Skill layer | 8 skills + Runtime Router | 共享 `SKILL.md`，按 runtime 切换 `claude-code.md` / `codex.md` / `SOUL.md` |
 | Data sources | 9 academic APIs + Lite hotspots | 文献检索走免费学术 API；Lite 已实现 HN / GitHub Trending / Reddit / Product Hunt 稳定 HTTP 采集 |
 | Browser automation | Chrome CDP profile `cdp` | JS-heavy 平台通过独立 agent Chrome profile，避免污染日常浏览器 |
-| Recovery / QA | heartbeat + watchdog + pytest | `run_state.json`、`heartbeat.json`、`resume_request.json`；当前测试收集 280 项 |
+| Recovery / QA | heartbeat + watchdog + pytest | `run_state.json`、`heartbeat.json`、`resume_request.json` |
 
 ### Tech Stack Chain
 
@@ -74,7 +102,7 @@ flowchart LR
 
 ## Minimal Workflow
 
-TrendR 现在有两条路径：`lite` 做热点信号输入；`basic/full` 走可恢复文献综述状态机。
+`lite` 收集热点信号，`basic/full` 运行可恢复的文献综述流程。独立的 `radar` 命令可随时读取已保存的检索结果。
 
 ```mermaid
 flowchart LR

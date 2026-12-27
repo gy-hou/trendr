@@ -1,0 +1,10 @@
+paper_id,title,authors,year,source,venue,citation_count,relevance_score,has_code,abstract_snippet
+DEMO-08,林荫大道上的步行速度与停留点,城市漫步小组（虚构样例）,2021,openalex,Synthetic example,,4.4,unknown,虚构样例。沿街记录午休时段的步速和停留位置。
+DEMO-09,城市广场铺装材料的日间温差,城市漫步小组（虚构样例）,2022,crossref,Synthetic example,,3.5,unknown,虚构样例。记录浅色和深色地砖在日照下的表面温度。
+DEMO-10,树荫边界随季节变化的街道地图,城市漫步小组（虚构样例）,2023,semantic_scholar,Synthetic example,,4.1,unknown,虚构样例。比较同一路段春秋两季的树影。
+DEMO-11,公园入口的导向标识与客流,城市漫步小组（虚构样例）,2024,openalex,Synthetic example,,3.9,unknown,虚构样例。记录入口附近的停步和转向次数。
+DEMO-12,林荫步道上有多少时间可以避开阳光？,城市漫步小组（虚构样例）,2022,crossref,Synthetic example,,4.7,unknown,虚构样例。沿行人的实际路线记录每分钟的遮阴范围。
+DEMO-13,午间街区的座椅利用率,城市漫步小组（虚构样例）,2025,openalex,Synthetic example,,3.6,unknown,虚构样例。沿街记录不同时段座椅的空置情况。
+DEMO-14,雨天步行与连续廊道,城市漫步小组（虚构样例）,2023,semantic_scholar,Synthetic example,,3.1,unknown,虚构样例。比较不同降雨时段下的步行轨迹。
+DEMO-15,沿河步道上的树荫与晨练路线,城市漫步小组（虚构样例）,2024,openalex,Synthetic example,,4.5,unknown,虚构样例。比较两组沿河步道的树冠分布和步行起点。
+DEMO-16-ALT,人行道宽度与结伴通行,城市漫步小组（虚构样例）,2021,crossref,Synthetic example,,3.8,unknown,虚构样例。记录并排行走时的道路占用宽度。

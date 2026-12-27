@@ -7,8 +7,10 @@ can advance through INIT→DISCOVERY→DONE without a real claude binary.
 
 from __future__ import annotations
 
+import csv
 import json
 import os
+import shutil
 import subprocess
 import sys
 import threading
@@ -25,15 +27,45 @@ pytestmark = pytest.mark.skipif(
 REPO = Path(__file__).resolve().parents[2]
 CLI = REPO / "cli.py"
 
-# Fake output that satisfies candidates.csv expectation
-FAKE_CANDIDATES_CSV = (
-    "title,arxiv_id,year,score\n"
-    "Fake Paper 1,2401.00001,2024,0.9\n"
-    "Fake Paper 2,2401.00002,2024,0.8\n"
-)
+DEMO = REPO / "examples" / "radar"
 
-FAKE_REVIEW_MD = "# Smoke Review\n\nThis is a fake review.\n"
-FAKE_VERIFY_JSON = json.dumps({"status": "ok", "issues": []})
+
+def _selected(project_dir: Path):
+    with (project_dir / "candidates.csv").open(encoding="utf-8", newline="") as stream:
+        return [r for r in csv.DictReader(stream) if float(r["relevance_score"]) >= 4]
+
+
+def _write_mock_analysis(project_dir: Path):
+    notes = project_dir / "notes"
+    notes.mkdir(exist_ok=True)
+    matrix = ["paper_id,method,dataset,category"]
+    for row in _selected(project_dir):
+        key = row["paper_id"]
+        (notes / f"{key}.md").write_text(
+            f"---\npaper_id: {key}\ntitle: {row['title']}\n"
+            f"relevance_score: {row['relevance_score']}\n---\n"
+            f"Synthetic street example. {row['abstract_snippet']}\n", encoding="utf-8",
+        )
+        matrix.append(f"{key},comparison,demo,Streets")
+    (project_dir / "matrix.csv").write_text("\n".join(matrix) + "\n", encoding="utf-8")
+
+
+def _write_mock_review(project_dir: Path):
+    review = [
+        "# Synthetic smoke test", "## Taxonomy", "| Category | Dataset |",
+        "| --- | --- |", "| Streets | Demo |", "## Detailed Analysis", "### Streets",
+    ]
+    entries = []
+    for row in _selected(project_dir):
+        key = row["paper_id"]
+        review.append(f"Synthetic street example \\cite{{{key}}}. {row['abstract_snippet']}")
+        entries.append(
+            f"@misc{{{key}, title={{{row['title']}}}, "
+            f"author={{{row['authors']}}}, year={{{row['year']}}}}}"
+        )
+    review.append("## References\nSee references.bib.")
+    (project_dir / "review.md").write_text("\n".join(review), encoding="utf-8")
+    (project_dir / "references.bib").write_text("\n".join(entries), encoding="utf-8")
 
 
 def _fake_host(project_dir: Path, stop_event: threading.Event) -> None:
@@ -75,21 +107,21 @@ def _fake_host(project_dir: Path, stop_event: threading.Event) -> None:
 
             # Write fake output files depending on agent type
             if agent_id == "paper-scout":
-                (project_dir / "candidates.csv").write_text(FAKE_CANDIDATES_CSV)
-                output = "Wrote candidates.csv with 2 fake papers."
+                for filename in ("candidates.csv", "search_log.md"):
+                    shutil.copyfile(DEMO / "current" / filename, project_dir / filename)
+                output = "Wrote the synthetic search results."
             elif agent_id == "paper-analyzer":
-                notes_dir = project_dir / "notes"
-                notes_dir.mkdir(exist_ok=True)
-                (notes_dir / "fake_paper.md").write_text("# Fake Paper Notes\n")
-                (project_dir / "matrix.csv").write_text("title,gap\nFake Paper 1,yes\n")
+                _write_mock_analysis(project_dir)
                 output = "Wrote notes and matrix."
+            elif agent_id == "review-lead" and "Write gap_report.md" in rec["task"]:
+                (project_dir / "gap_report.md").write_text("coverage_score: 0.95\n")
+                output = "Wrote gap report."
             elif agent_id == "review-lead":
-                (project_dir / "review.md").write_text(FAKE_REVIEW_MD)
-                (project_dir / "references.bib").write_text("")
-                output = "Wrote review.md."
+                _write_mock_review(project_dir)
+                output = "Wrote review and bibliography."
             elif agent_id == "verifier":
-                (project_dir / "verify.json").write_text(FAKE_VERIFY_JSON)
-                output = "Verification passed."
+                # The engine runs its own deterministic checks after dispatch.
+                output = "Ready for local verification."
             else:
                 output = f"Unknown agent {agent_id}, returning empty."
 
@@ -136,13 +168,15 @@ def test_cli_native_mode_dispatch_loop(project_dir, tmp_path):
             str(CLI),
             "run",
             "--topic",
-            "smoke test agentic RAG",
+            "synthetic street example",
             "--platform",
             "claude-code",
             "--project-dir",
             str(project_dir),
             "--depth",
             "A",
+            "--min-papers", "16",
+            "--target-papers", "16",
             "--no-watchdog",
             "--time-budget",
             "60",
@@ -156,8 +190,7 @@ def test_cli_native_mode_dispatch_loop(project_dir, tmp_path):
     stop.set()
     host.join(timeout=2)
 
-    # CLI should exit (0 = success, 1 = acceptable error like verify warning)
-    assert proc.returncode in (0, 1), (
+    assert proc.returncode == 0, (
         f"CLI exited with unexpected code {proc.returncode}\n"
         f"STDOUT:\n{proc.stdout.decode(errors='replace')}\n"
         f"STDERR:\n{proc.stderr.decode(errors='replace')}"
@@ -167,6 +200,16 @@ def test_cli_native_mode_dispatch_loop(project_dir, tmp_path):
     assert run_state.exists(), "run_state.json was not created"
 
     state_data = json.loads(run_state.read_text())
-    assert state_data.get("status") in ("completed", "done", "running", "paused"), (
-        f"unexpected run status: {state_data.get('status')}"
+    assert state_data["status"] == "completed", state_data["history"][-1]
+    assert state_data["current_state"] == "DONE"
+    assert json.loads((project_dir / "verify.json").read_text())["pass"] is True
+
+    # The simulated scout output should also work directly as a Radar input.
+    snapshot = tmp_path / "pool.json"
+    subprocess.run(
+        [sys.executable, str(CLI), "radar", str(project_dir),
+         "--history", str(DEMO / "previous"), "--snapshot", str(snapshot)],
+        cwd=tmp_path, timeout=15, check=True,
     )
+    assert json.loads(snapshot.read_text(encoding="utf-8"))["counts"]["候选差集"] == 7
+    assert (tmp_path / "radar.html").is_file()

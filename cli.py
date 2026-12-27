@@ -6,6 +6,7 @@ Usage:
     python cli.py run --topic "..." --platform openclaw
     python cli.py run --topic "..." --platform codex
     python cli.py run --topic "..." --platform cli
+    python cli.py radar CURRENT --history EARLIER --open
     python cli.py resume ~/research/my-project   # resume from run_state.json
 
 See ARCHITECTURE.md for the full specification.
@@ -656,6 +657,10 @@ def main(argv: list[str] | None = None):
     status_parser = subparsers.add_parser("status", help="Show run status")
     status_parser.add_argument("project_dir", help="Project directory")
 
+    from engine.radar import reader, trial
+    reader.register(subparsers)
+    trial.register(subparsers)
+
     raw_argv = list(sys.argv[1:] if argv is None else argv)
     normalized_argv = normalize_user_command_tokens(raw_argv)
     args = parser.parse_args(normalized_argv)
@@ -665,6 +670,13 @@ def main(argv: list[str] | None = None):
     else:
         logging.basicConfig(level=logging.INFO, format="%(message)s")
 
+    if hasattr(args, "handler"):
+        import csv
+        import subprocess
+        try:
+            sys.exit(args.handler(args))
+        except (ValueError, OSError, csv.Error, subprocess.CalledProcessError) as exc:
+            parser.error(str(exc))
     if args.command == "run":
         sys.exit(cmd_run(args))
     elif args.command == "hotspots":

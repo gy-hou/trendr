@@ -22,7 +22,13 @@ trendr = "cli:main"
 
 [build-system]
 requires = ["setuptools>=68"]
-build-backend = "setuptools.backends._legacy:_Backend"
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+py-modules = ["cli"]
+
+[tool.setuptools.package-data]
+"engine.radar" = ["web/*"]
 
 [tool.setuptools.packages.find]
 include = ["engine*"]

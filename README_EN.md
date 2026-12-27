@@ -3,7 +3,7 @@
   <p align="center"><strong>Trend Research — Automated Literature Review + Platform Trend Monitoring + Obsidian Knowledge Management</strong></p>
   <p align="center">4 Agents · 8 Skills · 9-Source Search · 9-Platform Trends · Basic / Full Install</p>
   <p align="center">
-    <a href="#installation">Install</a> · <a href="#usage">Usage</a> · <a href="#architecture">Architecture</a>
+    <a href="#trendr-radar">Radar demo</a> · <a href="#installation">Install</a> · <a href="#usage">Usage</a> · <a href="#architecture">Architecture</a>
   </p>
   <p align="center">
     <a href="./README.md">中文</a> | English
@@ -11,6 +11,35 @@
 </p>
 
 ---
+
+## TrendR Radar
+
+**Which papers should you read first this week?** Radar turns successive Paper Scout runs into an offline reading page. It compares identifiers and titles across runs, then shortlists up to three previously unseen entries using your topic filters and the original scores.
+
+These local screenshots use a [fictional example about shade and walking](./examples/radar/). The source labels are simulated. Of **16 entries** in the second run, 8 appeared before, 1 needs an ID check because its title matches an earlier entry, and 7 appear for the first time in these runs. An older paper can still be new to the list.
+
+![Radar overview showing the three suggested reads and a breakdown of the sample pool](./assets/radar/overview.png)
+
+| Track a topic | Check the evidence |
+| --- | --- |
+| [![Topic filters and matching records by year and score](./assets/radar/topics.png)](./assets/radar/topics.png) | [![Sample snippet, source row, reading decision and note](./assets/radar/evidence.png)](./assets/radar/evidence.png) |
+| Remove 室内 (indoor) from the exclusions. The match count rises from 8 to 9. | Open the first entry. Were the routes equally long? Mark it for verification and note what to check in the full text. |
+
+### Try the offline demo
+
+Run this from the repository root with Python 3.10 or later. The demo needs no API key or model calls.
+
+```sh
+python3 cli.py radar examples/radar/current \
+  --history examples/radar/previous --profile examples/radar/profile.json \
+  -o .trendr/demo.html --open
+```
+
+The browser stores your reading decisions and notes locally. Generated HTML embeds the search records, topics, hints and any optional materials you supply. **Rebuild from the sample inputs for sharing.** Keep personal pages, snapshots and backups private.
+
+[Reader and input formats](./docs/radar.md) · [Optional blind evaluation](./docs/radar_trial.md) (both in Chinese)
+
+## Literature review
 
 Tell your Agent one sentence. TrendR handles the rest.
 
@@ -64,7 +93,7 @@ Inspired by [karpathy/autoresearch](https://github.com/karpathy/autoresearch) �
 | Skill | `platform-hotspots` | 9-platform trend scraping (Zhihu / XHS / X / Reddit / YouTube / GitHub / HN / PH) |
 | Skill | `chrome-cdp-setup` | Chrome 146+ CDP dual-instance + cookie sync + troubleshooting |
 | Runtime | `engine/` | v2 engine: state machine + validators + watchdog + adapters |
-| Runtime | `cli.py` | Standalone CLI: `run / resume / status` |
+| Runtime | `cli.py` | `run`, `resume`, `status`, `hotspots`, `hotspots-template`, `radar`, `radar-trial` |
 
 **Full Mode Extras**
 

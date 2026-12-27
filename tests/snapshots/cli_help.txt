@@ -1,16 +1,19 @@
 usage: trendr [-h] [--verbose]
-              {run,hotspots,hotspots-template,resume,status} ...
+              {run,hotspots,hotspots-template,resume,status,radar,radar-trial}
+              ...
 
 TrendR v2 — Research-agent harness system
 
 positional arguments:
-  {run,hotspots,hotspots-template,resume,status}
+  {run,hotspots,hotspots-template,resume,status,radar,radar-trial}
                         Available commands
     run                 Start a new research run
     hotspots            Run independent hotspots flow (Lite)
     hotspots-template   Create hotspots template + private skeleton
     resume              Resume an existing run
     status              Show run status
+    radar               Build an offline Paper Scout reading center
+    radar-trial         Prepare or audit an offline paired radar trial
 
 options:
   -h, --help            show this help message and exit
