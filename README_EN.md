@@ -39,6 +39,14 @@ The browser stores your reading decisions and notes locally. Generated HTML embe
 
 [Reader and input formats](./docs/radar.md) · [Optional blind evaluation](./docs/radar_trial.md) (both in Chinese)
 
+### Research feed preview
+
+Follow researchers, universities, or companies to see their papers and updates. In the People view, you can go from a paper summary to the author's comments on X.
+
+![Research feed prototype showing papers and X posts alongside a list of researchers and their affiliations](./assets/radar/research-feed.png)
+
+*The people, affiliations, papers, and posts shown here are fictional. The offline demo above does not include this prototype.*
+
 ## Literature review
 
 Tell your Agent one sentence. TrendR handles the rest.
